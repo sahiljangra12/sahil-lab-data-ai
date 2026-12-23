@@ -13,6 +13,10 @@ The model does not do arithmetic in its head. It writes Python, the code runs, i
 |---|---|---|---|
 | Qwen3-4B-Instruct-2507 | not run | not run | – |
 
+## How this differs from the studio's own model
+
+[Data AI Studio](https://github.com/sahiljangra12/data-ai-studio) already has a 1.5B model, also called Sahil Lab Data AI, in its `tools/sahil-lab-data-ai` folder. It calls four fixed tools and runs inside the browser. The model here is larger, writes its own Python, and is meant for questions those four tools cannot answer. The two are trained and scored separately, and nothing here changes the studio.
+
 ## Train it
 
 1. Click **Open in Colab** above.
