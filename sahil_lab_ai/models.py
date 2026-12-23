@@ -1,21 +1,9 @@
 """Two ways to get replies: a model in this process, or any OpenAI-style server."""
+import gc
 import os
 import time
 
 from .chat import render
-
-
-def _free_gpu(model):
-    """Drop the buffers Unsloth keeps from the last generation, then empty the cache."""
-    import gc
-
-    import torch
-
-    for m in model.modules():
-        for name in [n for n in vars(m) if n.startswith("paged_attention")]:
-            delattr(m, name)
-    gc.collect()
-    torch.cuda.empty_cache()
 
 
 def local(model, tokenizer, max_new_tokens=768, max_context=8192, batch_size=8):
@@ -43,7 +31,8 @@ def local(model, tokenizer, max_new_tokens=768, max_context=8192, batch_size=8):
             if len(rows) == 1:
                 raise
         # outside the except block, so the failed attempt's memory can be released
-        _free_gpu(model)
+        gc.collect()
+        torch.cuda.empty_cache()
         half = len(rows) // 2
         print(f"GPU memory ran out with {len(rows)} at once; trying {half}", flush=True)
         return one_batch(rows[:half]) + one_batch(rows[half:])
