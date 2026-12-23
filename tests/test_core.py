@@ -56,6 +56,17 @@ def test_synthetic_answers_only_use_printed_numbers(seed):
         assert num in seen or num in fixed, (num, msgs[-1]["content"])
 
 
+def test_requested_formats_are_followed_and_varied():
+    asked = [m for m in (synth.make_example(s)["messages"] for s in range(60)) if "_here" in m[1]["content"]]
+    assert 25 <= len(asked) <= 50
+    for m in asked:
+        assert "_here" not in m[-1]["content"] and "@" not in m[1]["content"]
+    code = "print('mean =', 1)\nprint('sd =', 2)"
+    import random
+    layouts = {synth.pick_format(random.Random(s), code)[1]({"mean": "1", "sd": "2"}) for s in range(300)}
+    assert len(layouts) > 40
+
+
 def test_synthetic_is_repeatable_and_not_benchmark_formatted():
     assert synth.make_example(5) == synth.make_example(5)
     assert "@" not in synth.make_example(5)["messages"][-1]["content"]

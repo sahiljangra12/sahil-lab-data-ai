@@ -34,7 +34,7 @@ Progress is saved to your Google Drive. If Colab disconnects, run all again and 
 | [DataScience-Instruct-500K](https://huggingface.co/datasets/RUC-DataLab/DataScience-Instruct-500K) | Real analysis traces, MIT licence | 400 |
 | Your own | One JSON object per line with a `messages` list, passed with `--extra` | – |
 
-The practice set covers averages, group comparisons, correlation, missing data, outliers, t-tests, chi-square, ANOVA, regression, prediction, monthly trends, normality, duplicates, ratios and filters. It also includes failed code that gets fixed, and questions the file cannot answer, where the right reply is to say so.
+The practice set covers averages, group comparisons, correlation, missing data, outliers, t-tests, chi-square, ANOVA, regression, prediction, monthly trends, normality, duplicates, ratios and filters. It also includes failed code that gets fixed, and questions the file cannot answer, where the right reply is to say so. More than half ask for the answer in a set format, in ten different layouts.
 
 Code outputs are hidden from the training loss. The model learns to write code and read results, never to invent results.
 

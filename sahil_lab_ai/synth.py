@@ -202,6 +202,51 @@ LOOK = ["import pandas as pd\ndf = pd.read_csv('{f}')\nprint(df.shape)\nprint(df
         "import pandas as pd\ndf = pd.read_csv('{f}')\nprint(df.head())\ndf.info()"]
 
 
+# What each printed value means, so a question can ask for it by name.
+MEANING = {
+    "mean": "the mean", "median": "the median", "sd": "the standard deviation", "n": "the number of rows used",
+    "top": "the group with the highest value", "top_mean": "that group's average", "bottom": "the group with the lowest value",
+    "r": "the correlation coefficient", "p": "the p-value", "significant": "True if p is below 0.05, else False",
+    "worst": "the column with the most missing values", "worst_count": "how many it has", "total": "missing values in all columns",
+    "low": "the lower limit or lowest month", "high": "the upper limit", "outliers": "the number of outliers",
+    "diff": "first group's mean minus the second's", "t": "the t statistic", "chi2": "the chi-square statistic",
+    "dof": "the degrees of freedom", "F": "the F statistic", "coef": "the coefficient", "se": "its standard error",
+    "r2": "R squared", "rmse": "the test RMSE", "baseline_rmse": "the RMSE of always guessing the mean",
+    "peak": "the highest month", "peak_mean": "its average", "skew": "the skewness", "W": "the Shapiro-Wilk statistic",
+    "normal_rejected": "True if normality is rejected at 5%, else False", "removed": "duplicate rows removed",
+    "before": "the mean before", "after": "the mean after", "top_median": "that group's median",
+    "above": "the number of rows above it", "pct": "the percentage above it",
+}
+# Many ways to lay out an answer, so the lesson is "use the format you are given" and not any
+# one format. The benchmark's own @name[value] style is left out on purpose.
+STYLES = [
+    lambda kv: "{" + ", ".join(f'"{k}": "{v}"' for k, v in kv) + "}",
+    lambda kv: "\n".join(f"{k}: {v}" for k, v in kv),
+    lambda kv: "; ".join(f"{k}={v}" for k, v in kv),
+    lambda kv: "".join(f"<{k}>{v}</{k}>" for k, v in kv),
+    lambda kv: " | ".join(f"{k} -> {v}" for k, v in kv),
+    lambda kv: ", ".join(f"#{k}({v})" for k, v in kv),
+    lambda kv: "\n".join(f"- **{k}**: {v}" for k, v in kv),
+    lambda kv: " ".join(f"[[{k}:{v}]]" for k, v in kv),
+    lambda kv: "RESULT " + ",".join(str(v) for _, v in kv),
+    lambda kv: " ".join(f"${k}{{{v}}}" for k, v in kv),
+]
+ASK = ["Give the final answer in this format: {f}\nwhere {w}.", "Answer in exactly this format:\n{f}\n({w})",
+       "Your last message must contain: {f}\nHere {w}."]
+
+
+def pick_format(rng, code):
+    """Choose 1 to 4 values the code prints and a layout for them: (request, function to fill it in)."""
+    keys = [k for k in re.findall(r"print\('(\w+) ='", code) if k in MEANING]
+    keys = [k for k in keys if k in set(rng.sample(keys, rng.randint(1, min(4, len(keys)))))]
+    # the name in the request is often longer than the name in the code, as in real requests
+    names = {k: rng.choice([k, k, f"{k}_value", f"answer_{k}", k.upper()]) for k in keys}
+    style = rng.choice(STYLES)
+    request = rng.choice(ASK).format(f=style([(names[k], f"{k}_here") for k in keys]),
+                                     w="; ".join(f"{k}_here is {MEANING[k]}" for k in keys))
+    return request, lambda v: style([(names[k], v[k]) for k in keys])
+
+
 def pv(p):
     return "p < 0.0001" if float(p) == 0 else f"p = {p}"
 
@@ -233,6 +278,10 @@ def make_example(seed):
                 msgs.append(output_message(out))
                 return out
 
+            fill = None
+            if kind != "absent" and rng.random() < .65:
+                request, fill = pick_format(rng, code)
+                question += "\n\n" + request
             if kind == "absent":
                 gone = rng.choice(ABSENT)
                 question = rng.choice([f"What is the average {gone} by {cols['cat']}?", f"Is {gone} related to {cols['nums'][0]}?"])
@@ -250,6 +299,9 @@ def make_example(seed):
                     wrong = col.title() if col != col.title() else col.upper()
                     step(plan, code.replace(f"'{col}'", f"'{wrong}'"), expect_ok=False)
                     plan = f"The column is called `{col}`, not `{wrong}`. I will fix that and run it again."
-                final = answer(values(step(plan, code)))
+                got = values(step(plan, code))
+                final = answer(got)
+                if fill:  # the format alone, or after the explanation
+                    final = fill(got) if rng.random() < .6 else f"{final}\n\n{fill(got)}"
             msgs.append({"role": "assistant", "content": final})
     return {"messages": msgs, "task": "absent" if kind == "absent" else task.__name__[2:], "kind": kind, "seed": seed}
