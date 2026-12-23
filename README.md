@@ -7,11 +7,17 @@ Train a small open model to analyse data, on a free GPU, and find out whether th
 
 The model does not do arithmetic in its head. It writes Python, the code runs, it reads the real output, and only then does it answer.
 
-> **Status:** the code is tested, but no model has been trained yet, so there are no scores to report. Results go in the table below once they exist.
+## Results so far
 
-| Model | Before | After | Verdict |
-|---|---|---|---|
-| Qwen3-4B-Instruct-2507 | not run | not run | – |
+**No trained model beats the untrained one yet.** Only two short rehearsals (30 training steps, 40 questions, 23 December 2026) have been run. The full training has not.
+
+| Qwen3-4B-Instruct-2507 | Before | After | 95% interval for the change | Verdict |
+|---|---|---|---|---|
+| Rehearsal 1 | 50.0% | 17.5% | -50.0 to -15.0 points | worse |
+| Rehearsal 2 | 50.0% | 42.5% | -25.0 to +10.0 points | no clear difference |
+| Full run, 257 questions | not run | not run | – | – |
+
+In rehearsal 1 the model often had the right number but stopped using the answer format it was asked for, because no practice example asked for one. The practice data now does. That fix came from reading answers to those 40 questions, so the full 257 are the fairer test.
 
 ## How this differs from the studio's own model
 
@@ -22,7 +28,7 @@ The model does not do arithmetic in its head. It writes Python, the code runs, i
 1. Click **Open in Colab** above.
 2. Choose Runtime → Change runtime type → **T4 GPU**.
 3. Choose Runtime → **Run all**. The first run is a short rehearsal.
-4. Set `QUICK = False` and run all again for the real training.
+4. Set `QUICK = False` and run all again for the real training. Expect about 4 hours on a T4, most of it scoring. This is an estimate from the rehearsals.
 
 Progress is saved to your Google Drive. If Colab disconnects, run all again and it continues.
 
@@ -48,7 +54,7 @@ python -m sahil_lab_ai.prepare --synthetic 1500 --traces 1500 --out data/train.j
 [InfiAgent-DABench](https://github.com/InfiAgent/InfiAgent) has 257 questions over real CSV files, each with a checkable answer. The model is scored before and after training on the same questions with the same prompt. An exact McNemar test then says *better*, *worse* or *no clear difference*.
 
 - A question counts only if every value in the answer is right.
-- A question left unanswered counts as wrong. The official script skips those; otherwise the two give the same accuracy.
+- A question left unanswered counts as wrong. The official script skips those; otherwise the two gave the same accuracy when checked.
 - Benchmark questions and tables are never trained on, and neither is the benchmark's answer format.
 
 You can score any model behind an OpenAI-style server, such as Ollama:
