@@ -63,6 +63,17 @@ def test_train_save_resume_generate_score(tok, tmp_path):
     chats = [make_example(s)["messages"][:2] for s in range(3)]
     together, alone = gen(chats), [gen([c])[0] for c in chats]
     assert together == alone  # padding does not change the answers
+    real, sizes = model.generate, []
+
+    def cramped(input_ids, **kw):  # pretend the GPU only fits one conversation
+        sizes.append(len(input_ids))
+        if len(input_ids) > 1:
+            raise torch.cuda.OutOfMemoryError("full")
+        return real(input_ids=input_ids, **kw)
+
+    model.generate = cramped
+    assert local(model, tok, max_new_tokens=12, batch_size=3)(chats) == alone and sizes == [3, 1, 2, 1, 1]
+    model.generate = real
     f = tmp_path / "a.csv"
     f.write_text("v\n1\n")
     tasks = [{"id": i, "level": "easy", "concepts": [], "labels": {"x": "1"}, "files": [f], "question": "q"} for i in range(3)]
