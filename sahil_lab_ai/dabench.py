@@ -10,7 +10,7 @@ import subprocess
 from collections import defaultdict
 from pathlib import Path
 
-from .agent import solve_batch
+from .agent import solve_stream
 
 REPO = "https://github.com/InfiAgent/InfiAgent"
 COMMIT = "3d6c4a70198e0a41fadf539f5b43c88b8c1a2d9c"
@@ -86,13 +86,14 @@ def evaluate(generate, tasks, out, batch=16, max_turns=6, timeout=60):
     wanted = {t["id"] for t in tasks}
     done = {r["id"] for r in read_jsonl(out)} if out.exists() else set()
     todo = [t for t in tasks if t["id"] not in done]
-    for s in range(0, len(todo), batch):
-        part = todo[s:s + batch]
+    runs = solve_stream(todo, generate, width=batch, max_turns=max_turns, timeout=timeout)
+    for n, (i, r) in enumerate(runs, 1):
+        t = todo[i]
         with out.open("a", encoding="utf-8") as f:
-            for t, r in zip(part, solve_batch(part, generate, max_turns, timeout)):
-                f.write(json.dumps({"id": t["id"], "level": t["level"], "concepts": t["concepts"],
-                                    "parts": grade(r["answer"], t["labels"]), **r}) + "\n")
-        print(f"{min(s + batch, len(todo))}/{len(todo)} done", flush=True)
+            f.write(json.dumps({"id": t["id"], "level": t["level"], "concepts": t["concepts"],
+                                "parts": grade(r["answer"], t["labels"]), **r}) + "\n")
+        if n % 10 == 0 or n == len(todo):
+            print(f"{n}/{len(todo)} done", flush=True)
     return score([r for r in read_jsonl(out) if r["id"] in wanted])
 
 

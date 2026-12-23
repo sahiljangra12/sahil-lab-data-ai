@@ -109,3 +109,18 @@ def test_evaluate_resumes(tmp_path):
     assert dabench.evaluate(gen, tasks[:2], out)["accuracy"] == 1
     assert dabench.evaluate(gen, tasks, out)["questions"] == 3 and sum(calls) == 3
     assert len([json.loads(x) for x in out.read_text().splitlines()]) == 3
+
+
+def test_slots_are_refilled_and_every_task_finishes(tmp_path):
+    f = tmp_path / "a.csv"
+    f.write_text("v\n1\n")
+    sizes = []
+
+    def gen(cs):  # task k writes code k times, then answers
+        sizes.append(len(cs))
+        return ["```python\n1\n```" if sum(m["role"] == "assistant" for m in c) < int(c[1]["content"][1]) else "done"
+                for c in cs]
+
+    runs = solve_batch([{"question": f"q{k}", "files": [f]} for k in (3, 0, 0, 1, 9)], gen, width=2, max_turns=4)
+    assert [r["turns"] for r in runs] == [4, 1, 1, 2, 4] and [r["answer"] for r in runs] == ["done"] * 4 + [""]
+    assert max(sizes) == 2 and sizes[:4] == [2, 2, 2, 2]
