@@ -1,0 +1,26 @@
+{
+ "file": "preferences_v1.jsonl",
+ "version": "v1",
+ "pairs": 1669,
+ "dropped_by_checks": 0,
+ "split": {
+  "test": 167,
+  "train": 1502
+ },
+ "kinds": {
+  "broken_code": 400,
+  "invented": 400,
+  "overclaim": 311,
+  "wrong_method": 158,
+  "wrong_number": 400
+ },
+ "sha256": "23934d5f4b519de483586b0542159c8a3a7000688f50c12fc0e3a4923544d3d9",
+ "seeds": [
+  21000000,
+  21000399
+ ],
+ "provenance": "Invented tables; code was run; the worse message is a planted mistake. No text from another company's AI.",
+ "personal_data": "none",
+ "licence": "MIT",
+ "used_in_training_so_far": false
+}

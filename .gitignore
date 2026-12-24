@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 data/*
 !data/synthetic_v1.jsonl
+!data/econometrics_v1.*
+!data/preferences_v1.*
 results/
 *.gguf
 .DS_Store
