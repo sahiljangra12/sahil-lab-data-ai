@@ -38,6 +38,7 @@ Progress is saved to your Google Drive. If Colab disconnects, run all again and 
 |---|---|---|
 | [`data/synthetic_v1.jsonl`](data/synthetic_v1.jsonl) | 1,500 practice analyses on invented tables. Every output came from running the code, and every answer uses only printed numbers. | 600 |
 | [DataScience-Instruct-500K](https://huggingface.co/datasets/RUC-DataLab/DataScience-Instruct-500K) | Real analysis traces, MIT licence | 400 |
+| [`data/econometrics_v1.jsonl`](data/econometrics_v1.jsonl) | 567 practice analyses for difference-in-differences, instrumental variables, fixed effects, clustered errors and omitted variables, made the same way. Add with `--extra data/econometrics_v1.jsonl`. Not used in any training run yet. | 0 |
 | Your own | One JSON object per line with a `messages` list, passed with `--extra` | – |
 
 The practice set covers averages, group comparisons, correlation, missing data, outliers, t-tests, chi-square, ANOVA, regression, prediction, monthly trends, normality, duplicates, ratios and filters. It also includes failed code that gets fixed, and questions the file cannot answer, where the right reply is to say so. More than half ask for the answer in a set format, in ten different layouts.
@@ -77,6 +78,7 @@ python -m sahil_lab_ai.compare results/qwen3.jsonl results/other.jsonl
 |---|---|
 | `notebooks/train_colab.ipynb` | The whole process, start to finish |
 | `sahil_lab_ai/synth.py` | Makes the verified practice analyses |
+| `sahil_lab_ai/econ.py` | Makes the causal and panel practice analyses |
 | `sahil_lab_ai/traces.py` | Converts DataScience-Instruct-500K |
 | `sahil_lab_ai/prepare.py` | Builds the training file |
 | `sahil_lab_ai/train.py` | LoRA training with resume |

@@ -1,0 +1,23 @@
+{
+ "file": "econometrics_v1.jsonl",
+ "version": "v1",
+ "rows": 567,
+ "duplicates_removed": 33,
+ "sha256": "57a87211ec50ee4b5475491ddc25d766564800e8b213d5dbb0bbf0f5db04a2ed",
+ "seeds": [
+  9000000,
+  9000599
+ ],
+ "tasks": {
+  "econ_absent": 25,
+  "econ_did": 112,
+  "econ_fe": 100,
+  "econ_iv": 117,
+  "econ_ovb": 98,
+  "econ_robust": 115
+ },
+ "provenance": "Invented tables; every output was printed by code that ran; no text from another company's AI.",
+ "personal_data": "none",
+ "licence": "MIT",
+ "used_in_training_so_far": false
+}
